@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Piano</title>
+
+<!-- Tone.js — handles all audio synthesis. Loaded as a classic script so it
+     attaches `Tone` to window before our module script runs. -->
+<script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="frame">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">‖</span>
+      <h1>Air Piano</h1>
+    </div>
+    <div class="roles">
+      <span class="role role-melody"><i></i>melody — <b id="melodySideLabel">right</b> hand</span>
+      <span class="role role-chord"><i></i>chords — <b id="chordSideLabel">left</b> hand</span>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <section class="cam-wrap">
+      <video id="video" playsinline autoplay muted></video>
+      <canvas id="overlay"></canvas>
+
+      <div id="startOverlay" class="start-overlay">
+        <div class="start-card">
+          <h2>Hold both hands up, fingers pointing up</h2>
+          <p>Your <b>right hand</b> plays a sustained synth pad — raise or lower your
+             index finger to glide through the scale (watch the ladder), and tilt
+             your finger sideways to add reverb and distortion. Your <b>left hand</b>
+             holds up 1–4 fingers to lock in a chord underneath. Hit <b>▶ beat</b>
+             to add a drum loop. Everything is in one key — nothing you play can
+             sound wrong.</p>
+          <button id="startButton">Start jamming</button>
+          <p class="fineprint">Needs camera access. Sound starts on click — turn your volume up.</p>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">waiting to start…</span>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-block ladder-block">
+        <h3>melody range</h3>
+        <div id="ladder" class="ladder"></div>
+      </div>
+
+      <div class="panel-block chord-block">
+        <h3>chord</h3>
+        <div id="chordName" class="chord-name">—</div>
+        <div id="chordNotes" class="chord-notes">hold up fingers on your chord hand</div>
+      </div>
+
+      <div class="panel-block beat-block">
+        <h3>beat</h3>
+        <button id="beatToggle" class="beat-toggle">▶ beat</button>
+      </div>
+    </aside>
+
+  </main>
+
+</div>
+
+<script>
+  // Everything Python controls — key, scale, chord progression, gesture
+  // sensitivity, sound — comes from app.py's CONFIG dict and lands here.
+  window.APP_CONFIG = {{ config|tojson }};
+</script>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
