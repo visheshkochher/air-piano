@@ -391,24 +391,15 @@ function updateChordHand(lm) {
   if (lm) {
     // Pinch detection: thumb tip (lm[4]) ↔ index tip (lm[8])
     const pinchDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
-    const isPinching = pinchDist < CFG.CHORD_PINCH_THRESHOLD;
-
-    if (isPinching && !chordState.locked) {
+    if (pinchDist < CFG.CHORD_PINCH_THRESHOLD && !chordState.locked) {
       chordState.locked = true;
       chordLockEl.classList.remove("hidden");
-    } else if (!isPinching && chordState.locked) {
-      chordState.locked = false;
-      chordLockEl.classList.add("hidden");
     }
-
-    // While chord is locked, don't let debounce or finger count change it
-    if (chordState.locked) return;
-  } else if (chordState.locked) {
-    // Hand left frame while locked — keep the chord, clear lock indicator
-    chordState.locked = false;
-    chordLockEl.classList.add("hidden");
-    return;
+    // Un-pinching does NOT unlock — only a fresh chord gesture (applyChord) does
   }
+
+  // Hand out of frame while locked: keep the chord, skip debounce entirely
+  if (chordState.locked && !lm) return;
 
   const count = lm ? countExtendedFingers(lm) : 0;
   if (count === chordState.pendingCount) {
@@ -427,6 +418,11 @@ function updateChordHand(lm) {
 }
 
 function applyChord(count) {
+  // Any deliberate chord gesture (new stable finger count) clears the pinch lock
+  if (chordState.locked) {
+    chordState.locked = false;
+    chordLockEl.classList.add("hidden");
+  }
   if (chordState.activeNotes.length) {
     chordSynth.triggerRelease(chordState.activeNotes);
     recordEvent({ type: "chord-off", notes: chordState.activeNotes });

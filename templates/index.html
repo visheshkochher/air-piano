@@ -29,19 +29,29 @@
     <button id="settingsToggle" class="settings-btn" title="Toggle settings panel">⚙ settings</button>
   </header>
 
-  <!-- Collapsible live settings panel -->
+  <!-- Collapsible controls panel: key/scale + sound parameters -->
   <div id="settingsPanel" class="settings-panel hidden">
-    <div class="settings-grid">
-      <label>position smooth<input type="range" id="s-pos-smooth" min="0" max="0.95" step="0.01"></label>
-      <label>pitch glide (s)<input type="range" id="s-glide" min="0" max="0.3" step="0.005"></label>
-      <label>angle smooth<input type="range" id="s-ang-smooth" min="0" max="0.95" step="0.01"></label>
-      <label>filter low (Hz)<input type="range" id="s-filter-lo" min="80" max="2000" step="10"></label>
-      <label>filter high (Hz)<input type="range" id="s-filter-hi" min="500" max="8000" step="50"></label>
-      <label>distortion max<input type="range" id="s-dist" min="0" max="1" step="0.01"></label>
-      <label>reverb wet min<input type="range" id="s-rev-min" min="0" max="0.95" step="0.01"></label>
-      <label>reverb wet max<input type="range" id="s-rev-max" min="0" max="1" step="0.01"></label>
-      <label>room size<input type="range" id="s-room" min="0" max="0.99" step="0.01"></label>
-      <label>chord debounce<input type="range" id="s-chord-db" min="1" max="20" step="1"></label>
+    <div class="settings-section">
+      <div class="settings-section-label">key</div>
+      <div id="keyButtons" class="pill-row"></div>
+      <div class="settings-section-label" style="margin-top:10px">scale</div>
+      <div id="scaleButtons" class="pill-row"></div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-section">
+      <div class="settings-section-label">sound parameters</div>
+      <div class="settings-grid">
+        <label>position smooth<input type="range" id="s-pos-smooth" min="0" max="0.95" step="0.01"></label>
+        <label>pitch glide (s)<input type="range" id="s-glide" min="0" max="0.3" step="0.005"></label>
+        <label>angle smooth<input type="range" id="s-ang-smooth" min="0" max="0.95" step="0.01"></label>
+        <label>filter low (Hz)<input type="range" id="s-filter-lo" min="80" max="2000" step="10"></label>
+        <label>filter high (Hz)<input type="range" id="s-filter-hi" min="500" max="8000" step="50"></label>
+        <label>distortion max<input type="range" id="s-dist" min="0" max="1" step="0.01"></label>
+        <label>reverb wet min<input type="range" id="s-rev-min" min="0" max="0.95" step="0.01"></label>
+        <label>reverb wet max<input type="range" id="s-rev-max" min="0" max="1" step="0.01"></label>
+        <label>room size<input type="range" id="s-room" min="0" max="0.99" step="0.01"></label>
+        <label>chord debounce<input type="range" id="s-chord-db" min="1" max="20" step="1"></label>
+      </div>
     </div>
   </div>
 
@@ -71,13 +81,6 @@
     </section>
 
     <aside class="side-panel">
-
-      <!-- Key & scale switcher -->
-      <div class="panel-block tune-block">
-        <h3>key &amp; scale</h3>
-        <div id="keyButtons" class="pill-row"></div>
-        <div id="scaleButtons" class="pill-row scale-row"></div>
-      </div>
 
       <!-- Scale ladder with octave badge -->
       <div class="panel-block ladder-block">
