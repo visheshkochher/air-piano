@@ -11,8 +11,9 @@ A two-handed instrument played via webcam hand gestures in the browser. Right
 hand plays a sustained synth pad — index finger height controls pitch, finger
 tilt controls effects. Left hand holds chords by showing a finger count.
 Everything is locked to one key/scale so it's structurally impossible to play
-a wrong note. An optional 16-step drum loop can be toggled on/off. See
-`README.md` for user-facing play instructions.
+a wrong note. An optional 16-step drum loop can be toggled on/off. A live
+looper lets you record a phrase and play it back in a loop while continuing
+to play on top. Scale, key, and octave can all be changed live via UI.
 
 ## Architecture — the one thing to internalize first
 
@@ -64,6 +65,9 @@ index/middle/ring/pinky are tracked (see `FINGERS` const). Thumb extension is
 geometrically different (lateral, not up/down) and behaves inconsistently
 between the two mirrored hands. The skeleton overlay still draws it for
 visual completeness; it just isn't load-bearing for any decision.
+(Exception: the chord pinch gesture uses the thumb TIP landmark lm[4], but
+only as a distance measurement — it doesn't check if the thumb is "extended"
+in the `isExtended` sense.)
 
 **Melody hand model** (theremin-style continuous pad), in `updateMelodyHand` /
 `resetMelodyHand`:
@@ -84,6 +88,17 @@ visual completeness; it just isn't load-bearing for any decision.
    distortion (`MELODY_DISTORTION_MAX`), and reverb wet (`MELODY_REVERB_WET_MIN/MAX`).
    Finger straight up = bright, dry, clean. Tilted horizontal = dark, distorted,
    heavily reverberant. All three move together so it feels like one gesture.
+5. **Entry velocity**: When the hand first enters the frame, `lm[8].y` at
+   entry time maps to `triggerAttack` velocity. High in frame (low y) = soft
+   attack; low in frame (high y) = loud attack. Range is `MELODY_VELOCITY_MIN`
+   to `MELODY_VELOCITY_MAX`.
+6. **Fist → octave jump**: Before processing pitch, `countExtendedFingers` is
+   called on the melody hand. If count === 0 (fist), `melodyState.fistFrames`
+   increments. After `MELODY_FIST_DEBOUNCE_FRAMES` consecutive fist frames,
+   `shiftOctave()` fires once (guarded by `fistTriggered`). Octave cycles
+   from `MELODY_OCTAVE` through `MELODY_OCTAVE_MAX`, then wraps to
+   `MELODY_OCTAVE_MIN`. While fist is held, pitch/effects update is skipped
+   (note holds at last value). When fingers extend, `fistTriggered` resets.
 
 **Melody synth chain**: `Tone.Synth` (fatsawtooth, 3-voice spread) →
 `Tone.Filter` (lowpass) → `Tone.Chorus` → `Tone.Distortion` → `Tone.Freeverb`
@@ -101,16 +116,59 @@ Chord notes sustain (`triggerAttack`/`triggerRelease`, not
 (`PolySynth` with sine oscillator, slow attack) feeds through the shared
 `Freeverb` but bypasses the melody effects chain.
 
+**Pinch-to-hold chord**: In `updateChordHand`, the Euclidean distance between
+`lm[4]` (thumb tip) and `lm[8]` (index tip) is computed each frame. If below
+`CHORD_PINCH_THRESHOLD` (normalised coords), `chordState.locked` is set to
+`true`. While locked, the debounce path is skipped entirely — the chord holds
+even if the hand leaves frame. A "HELD" badge appears in the chord panel.
+Pinching again (distance rises above threshold) unlocks. If the hand leaves
+frame while locked, the lock is released automatically.
+
+**Scale/key/octave switching**: `currentKey`, `currentScaleIntervals`, and
+`currentOctave` are JS module-level `let` variables (not frozen copies of
+CONFIG). `buildScaleNotes()` and `buildChordNotes()` read these instead of
+`CFG.KEY_ROOT` / `CFG.SCALE_INTERVALS` / `CFG.MELODY_OCTAVE`, so any change
+immediately takes effect on the next `updateScaleNotes()` call. `buildLadder()`
+clears `rungEls` (with `rungEls.length = 0`) before rebuilding — watch out for
+this if adding ladder-dependent code; don't cache rung references across scale
+changes.
+
 **Beat cycle**: a 16-step drum sequencer driven by `Tone.getTransport()` and a
 `Tone.Sequence`. Three synths — `MembraneSynth` (kick), `NoiseSynth` (snare),
 `MetalSynth` (hi-hat) — fire dry (straight to destination, no reverb) on their
-respective pattern steps. The beat toggle button starts/stops the Transport and
-the Sequence together. Beat patterns are defined in `CONFIG` as 16-element
+respective pattern steps. The beat toggle button starts/stops the Sequence.
+The Transport is only stopped when BOTH the beat AND the looper are inactive
+(so they can coexist). Beat patterns are defined in `CONFIG` as 16-element
 arrays of 1/0. `Tone.getTransport()` (not `Tone.Transport`) is the correct
 API in Tone.js 15.
 
+**Beat step indicator**: `Tone.getDraw().schedule()` is used inside the
+`Tone.Sequence` callback to push DOM updates (`highlightStep(step)`) to the
+correct audio-frame boundary. This is important — do not update DOM directly
+inside a Tone scheduled callback; always use `Tone.getDraw().schedule()` there.
+The 16 `.step-cell` divs are built by `buildStepGrid()` at init time.
+
 **Audio context + camera**: both `Tone.start()` and `getUserMedia()` live inside
 the Start-button click handler because browsers require a user gesture for both.
+
+**Session looper**: `recState` tracks recording state. `recordEvent(ev)` is
+called from the melody and chord code paths only while `recState.recording` is
+true. Events are `{ type, time (relative), ...payload }`. On playback,
+`Tone.Part` is built from the event array with `loop = true` and
+`loopEnd = recState.duration`. The looper fires on **separate synths**
+(`loopMelodySynth`, `loopChordSynth` — same timbres at lower DB) so live
+hands and the loop play simultaneously without fighting over voices. The loop
+synths connect into the shared melody effects chain and reverb. Transport is
+shared with the beat — stopping the beat does not stop the looper, and vice
+versa. Stopping the loop calls `releaseAll()` on the loop chord synth to
+prevent stuck notes.
+
+**Live settings panel**: collapsible div below the header. Each slider element
+maps to a `CFG[key]` write on `input`. Sliders that need immediate audio
+response (room size, filter high) also call the relevant Tone node directly.
+Sliders for values consumed each frame (smoothing, angle, etc.) only need the
+`CFG` write. The panel is initialized in `initSettingsPanel()` which runs at
+module load (safe — does not touch audio nodes).
 
 ## Constraints to keep in mind
 
@@ -144,3 +202,7 @@ the Start-button click handler because browsers require a user gesture for both.
   follow the amber-for-melody/teal-for-chord color convention.
 - Changing the beat pattern → edit `BEAT_PATTERN_KICK/SNARE/HIHAT` arrays in
   `CONFIG`. All 16 elements must be 1 or 0.
+- New settings slider → add the slider element to the settings panel in
+  `index.html`, then add an entry in the `sliders` array in `initSettingsPanel()`
+  in `app.js` mapping its id to the CONFIG key (and optionally an `apply`
+  function for live audio updates).

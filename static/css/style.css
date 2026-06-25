@@ -9,6 +9,8 @@
   --melody-glow: rgba(232, 162, 61, 0.55);
   --chord:     #4fd1c5;   /* teal — chord hand */
   --chord-glow: rgba(79, 209, 197, 0.5);
+  --danger:    #e85d5d;
+  --danger-glow: rgba(232, 93, 93, 0.5);
 }
 
 * { box-sizing: border-box; }
@@ -61,6 +63,65 @@ html, body {
 .role-melody i { background: var(--melody); box-shadow: 0 0 8px var(--melody-glow); }
 .role-chord i { background: var(--chord); box-shadow: 0 0 8px var(--chord-glow); }
 .roles b { color: var(--text); font-weight: 500; }
+
+/* settings toggle */
+.settings-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-mute);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.settings-btn:hover, .settings-btn.active {
+  color: var(--text);
+  border-color: #3a4050;
+}
+.settings-btn.active { color: var(--melody); border-color: var(--melody); }
+
+/* ---------- settings panel ---------- */
+.settings-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  overflow: hidden;
+  max-height: 400px;
+  transition: max-height 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
+  opacity: 1;
+}
+.settings-panel.hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-color: transparent;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 24px;
+}
+.settings-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.settings-grid input[type=range] {
+  width: 100%;
+  accent-color: var(--melody);
+  cursor: pointer;
+  height: 18px;
+}
 
 /* ---------- stage layout ---------- */
 .stage {
@@ -155,6 +216,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow-y: auto;
 }
 .panel-block {
   background: var(--panel);
@@ -163,16 +225,57 @@ html, body {
   padding: 16px;
 }
 .panel-block h3 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--text-mute);
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* the "scale ladder" — signature element: a vertical string of rungs, one
-   per playable note, lowest at the bottom (matches hand-low = pitch-low) */
+/* ---------- tune block (key & scale switcher) ---------- */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.pill-row:last-child { margin-bottom: 0; }
+
+.pill-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text-mute);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  white-space: nowrap;
+}
+.pill-btn:hover { color: var(--text); border-color: #3a4050; }
+.pill-btn.active {
+  color: var(--melody);
+  border-color: var(--melody);
+  background: rgba(232, 162, 61, 0.1);
+}
+
+/* ---------- ladder block ---------- */
+.oct-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--melody);
+  background: rgba(232, 162, 61, 0.12);
+  border: 1px solid rgba(232, 162, 61, 0.3);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0.05em;
+}
+
 .ladder-block { flex: 1; display: flex; flex-direction: column; }
 .ladder {
   flex: 1;
@@ -180,7 +283,7 @@ html, body {
   flex-direction: column-reverse;
   justify-content: space-between;
   gap: 4px;
-  min-height: 260px;
+  min-height: 200px;
 }
 .rung {
   display: flex;
@@ -229,14 +332,20 @@ html, body {
 .rung.hover .bar { background: rgba(232, 162, 61, 0.3); }
 .rung.hover { color: var(--melody); }
 
+/* ---------- chord block ---------- */
 .chord-block { text-align: left; }
+.chord-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
 .chord-name {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 30px;
   font-weight: 500;
   color: var(--chord);
   line-height: 1;
-  margin-bottom: 6px;
   transition: text-shadow 0.15s ease;
 }
 .chord-name.struck { text-shadow: 0 0 18px var(--chord-glow); }
@@ -245,9 +354,62 @@ html, body {
   font-size: 12.5px;
   color: var(--text-mute);
 }
+.chord-lock {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--chord);
+  background: rgba(79, 209, 197, 0.12);
+  border: 1px solid rgba(79, 209, 197, 0.4);
+  border-radius: 4px;
+  padding: 2px 6px;
+  letter-spacing: 0.08em;
+}
+.chord-lock.hidden { display: none; }
 
 /* ---------- beat block ---------- */
 .beat-block { flex-shrink: 0; }
+
+/* 16-step grid */
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.step-cell {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  transition: background 0.06s, box-shadow 0.06s;
+}
+.step-cell.has-hit { background: #2a3040; }
+.step-cell.step-lit {
+  background: var(--chord);
+  box-shadow: 0 0 6px var(--chord-glow);
+  border-color: var(--chord);
+}
+/* group beats visually with slightly wider gap every 4 steps */
+.step-cell:nth-child(4n+1) { margin-left: 2px; }
+.step-cell:first-child { margin-left: 0; }
+
+.bpm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.bpm-row input[type=range] {
+  flex: 1;
+  accent-color: var(--chord);
+  cursor: pointer;
+}
+.bpm-row #bpmDisplay { color: var(--text); font-weight: 500; min-width: 2.5em; }
+.bpm-label { color: var(--text-mute); }
 
 .beat-toggle {
   font-family: 'IBM Plex Mono', monospace;
@@ -270,4 +432,52 @@ html, body {
   color: var(--chord);
   border-color: var(--chord);
   box-shadow: 0 0 14px var(--chord-glow);
+}
+
+/* ---------- looper block ---------- */
+.loop-block { flex-shrink: 0; }
+
+.loop-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.loop-btn {
+  flex: 1;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--text-mute);
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.loop-btn:hover:not(:disabled) { color: var(--text); border-color: #3a4050; }
+.loop-btn:disabled { opacity: 0.35; cursor: default; }
+
+.rec-btn.recording {
+  color: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 0 12px var(--danger-glow);
+  animation: rec-pulse 1s ease-in-out infinite;
+}
+@keyframes rec-pulse {
+  0%, 100% { box-shadow: 0 0 8px var(--danger-glow); }
+  50%       { box-shadow: 0 0 18px var(--danger-glow); }
+}
+
+.play-btn.looping {
+  color: var(--chord);
+  border-color: var(--chord);
+  box-shadow: 0 0 12px var(--chord-glow);
+}
+
+.rec-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-mute);
+  min-height: 1.4em;
 }

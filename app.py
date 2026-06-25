@@ -121,6 +121,50 @@ CONFIG = {
     "BEAT_SNARE_VOLUME_DB": -14,
     "BEAT_HIHAT_VOLUME_DB": -22,
 
+    # --- Scale options ----------------------------------------------------
+    # Named presets shown as buttons in the UI. The player switches live.
+    # SCALE_DEFAULT must match one key here; SCALE_INTERVALS sets the starting
+    # scale (major pentatonic). Raise/lower numbers = semitone offsets from root.
+    "SCALE_OPTIONS": {
+        "major-pent": [0, 2, 4, 7, 9],
+        "minor-pent": [0, 3, 5, 7, 10],
+        "major":      [0, 2, 4, 5, 7, 9, 11],
+        "dorian":     [0, 2, 3, 5, 7, 9, 10],
+        "blues":      [0, 3, 5, 6, 7, 10],
+    },
+    "SCALE_DEFAULT": "major-pent",
+
+    # All 12 chromatic roots available for key selection in the UI.
+    "KEY_OPTIONS": ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"],
+
+    # --- Octave jump gesture ----------------------------------------------
+    # Make a fist on the melody hand and hold it for MELODY_FIST_DEBOUNCE_FRAMES
+    # consecutive frames to cycle the starting octave up by 1.
+    # The octave wraps: MAX → MIN → MAX …
+    # Raise DEBOUNCE if accidental fist poses trigger it; lower for faster response.
+    "MELODY_OCTAVE_MIN": 3,
+    "MELODY_OCTAVE_MAX": 6,
+    "MELODY_FIST_DEBOUNCE_FRAMES": 12,
+
+    # --- Pinch-to-hold chord ----------------------------------------------
+    # Normalised Euclidean distance between thumb tip (lm[4]) and index tip (lm[8])
+    # below which the current chord latches on the chord hand.
+    # The chord then sustains even if you lower your hand — pinch again to unlock.
+    # Raise if pinch triggers unintentionally; lower if hard to trigger.
+    "CHORD_PINCH_THRESHOLD": 0.07,
+
+    # --- Velocity from entry height ---------------------------------------
+    # When the melody hand first appears, the index fingertip y-position sets
+    # the synth attack velocity: low y (hand high in frame) = soft, high y = loud.
+    "MELODY_VELOCITY_MIN": 0.4,
+    "MELODY_VELOCITY_MAX": 1.0,
+
+    # --- Loop synth volumes -----------------------------------------------
+    # Session looper plays back on separate synths so live playing and the loop
+    # can sound simultaneously without fighting over the same voices.
+    "LOOP_MELODY_VOLUME_DB": -14,
+    "LOOP_CHORD_VOLUME_DB": -18,
+
     # --- Camera -----------------------------------------------------------
     "CAMERA_WIDTH": 960,
     "CAMERA_HEIGHT": 720,

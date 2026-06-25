@@ -26,7 +26,24 @@
       <span class="role role-melody"><i></i>melody — <b id="melodySideLabel">right</b> hand</span>
       <span class="role role-chord"><i></i>chords — <b id="chordSideLabel">left</b> hand</span>
     </div>
+    <button id="settingsToggle" class="settings-btn" title="Toggle settings panel">⚙ settings</button>
   </header>
+
+  <!-- Collapsible live settings panel -->
+  <div id="settingsPanel" class="settings-panel hidden">
+    <div class="settings-grid">
+      <label>position smooth<input type="range" id="s-pos-smooth" min="0" max="0.95" step="0.01"></label>
+      <label>pitch glide (s)<input type="range" id="s-glide" min="0" max="0.3" step="0.005"></label>
+      <label>angle smooth<input type="range" id="s-ang-smooth" min="0" max="0.95" step="0.01"></label>
+      <label>filter low (Hz)<input type="range" id="s-filter-lo" min="80" max="2000" step="10"></label>
+      <label>filter high (Hz)<input type="range" id="s-filter-hi" min="500" max="8000" step="50"></label>
+      <label>distortion max<input type="range" id="s-dist" min="0" max="1" step="0.01"></label>
+      <label>reverb wet min<input type="range" id="s-rev-min" min="0" max="0.95" step="0.01"></label>
+      <label>reverb wet max<input type="range" id="s-rev-max" min="0" max="1" step="0.01"></label>
+      <label>room size<input type="range" id="s-room" min="0" max="0.99" step="0.01"></label>
+      <label>chord debounce<input type="range" id="s-chord-db" min="1" max="20" step="1"></label>
+    </div>
+  </div>
 
   <main class="stage">
 
@@ -38,11 +55,11 @@
         <div class="start-card">
           <h2>Hold both hands up, fingers pointing up</h2>
           <p>Your <b>right hand</b> plays a sustained synth pad — raise or lower your
-             index finger to glide through the scale (watch the ladder), and tilt
-             your finger sideways to add reverb and distortion. Your <b>left hand</b>
-             holds up 1–4 fingers to lock in a chord underneath. Hit <b>▶ beat</b>
-             to add a drum loop. Everything is in one key — nothing you play can
-             sound wrong.</p>
+             index finger to glide through the scale, and tilt your finger sideways
+             to add reverb and distortion. Make a <b>fist</b> briefly to shift the
+             octave up. Your <b>left hand</b> holds up 1–4 fingers to lock in a chord;
+             <b>pinch</b> thumb+index to hold the chord while you move. Hit <b>▶ beat</b>
+             to add drums and use the <b>looper</b> to record and replay a phrase.</p>
           <button id="startButton">Start jamming</button>
           <p class="fineprint">Needs camera access. Sound starts on click — turn your volume up.</p>
         </div>
@@ -54,21 +71,51 @@
     </section>
 
     <aside class="side-panel">
+
+      <!-- Key & scale switcher -->
+      <div class="panel-block tune-block">
+        <h3>key &amp; scale</h3>
+        <div id="keyButtons" class="pill-row"></div>
+        <div id="scaleButtons" class="pill-row scale-row"></div>
+      </div>
+
+      <!-- Scale ladder with octave badge -->
       <div class="panel-block ladder-block">
-        <h3>melody range</h3>
+        <h3>melody range <span id="octaveDisplay" class="oct-badge">oct 4</span></h3>
         <div id="ladder" class="ladder"></div>
       </div>
 
+      <!-- Chord display with lock indicator -->
       <div class="panel-block chord-block">
         <h3>chord</h3>
-        <div id="chordName" class="chord-name">—</div>
+        <div class="chord-name-row">
+          <div id="chordName" class="chord-name">—</div>
+          <span id="chordLock" class="chord-lock hidden">HELD</span>
+        </div>
         <div id="chordNotes" class="chord-notes">hold up fingers on your chord hand</div>
       </div>
 
+      <!-- Beat with step grid and BPM slider -->
       <div class="panel-block beat-block">
         <h3>beat</h3>
+        <div id="stepGrid" class="step-grid"></div>
+        <div class="bpm-row">
+          <input type="range" id="bpmSlider" min="60" max="200" step="1">
+          <span id="bpmDisplay">120</span> <span class="bpm-label">bpm</span>
+        </div>
         <button id="beatToggle" class="beat-toggle">▶ beat</button>
       </div>
+
+      <!-- Session looper -->
+      <div class="panel-block loop-block">
+        <h3>looper</h3>
+        <div class="loop-controls">
+          <button id="recToggle" class="loop-btn rec-btn">⏺ rec</button>
+          <button id="loopToggle" class="loop-btn play-btn" disabled>⏵ loop</button>
+        </div>
+        <div id="recStatus" class="rec-status">—</div>
+      </div>
+
     </aside>
 
   </main>
